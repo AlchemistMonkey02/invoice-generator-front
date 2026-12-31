@@ -44,9 +44,74 @@ function pickRandomPenFont(excludeFont) {
   return pool[Math.floor(Math.random() * pool.length)] || 'Kalam';
 }
 
+function createEmptyBill() {
+  const today = new Date();
+  const dd = String(today.getDate()).padStart(2, '0');
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const yy = String(today.getFullYear()).slice(-2);
+  return {
+    id: 'blank',
+    topLeftText: '',
+    topCenterBlessing: '',
+    topRightText: '',
+    memoTitle: 'CASH CREDIT MEMO',
+    billNoLabel: 'Bill No.',
+    dateLabel: 'Date',
+    msLabel: 'M/s',
+    colSNoLabel: 'S.No.',
+    colParticularsLabel: 'Particulars',
+    colQtyLabel: 'Qty',
+    colRateLabel: 'Rate',
+    colAmountLabel: 'Amount',
+    colRsLabel: 'Rs.',
+    colPLabel: 'P.',
+    wordsLabel: 'Rs. In Words.',
+    totalLabel: 'TOTAL',
+    sTaxPrefixLabel: 'S.Tax@',
+    gTotalLabel: 'G.TOTAL',
+    accountTitle: 'Account Details :',
+    businessName: '',
+    addressLine1: '',
+    addressLine2: '',
+    monogramText: '',
+    showLeftEmblem: false,
+    showRightMonogram: false,
+    billNo: '1',
+    date: `${dd}/${mm}/${yy}`,
+    partyName: '',
+    partyAddressLine2: '',
+    items: [
+      {
+        id: '1',
+        sNo: '1',
+        particulars: '',
+        qty: '',
+        rate: '',
+        rs: '',
+        paise: '00'
+      }
+    ],
+    sTaxLabel: '.....',
+    sTaxRs: 'NIL',
+    sTaxPaise: '00',
+    wordsLang: 'en',
+    customWords: '',
+    useAutoWords: true,
+    signatoryFor: '',
+    signatorySub: '',
+    showFooterExtras: false,
+    showAccountDetails: false,
+    bankName: '',
+    accountNo: '',
+    ifscCode: '',
+    branchOrUpi: '',
+    termsText: ''
+  };
+}
+
 export default function App() {
-  const [bill, setBill] = useState(() => ({ ...BILL_PRESETS.shreeSoni }));
-  const [previewBill, setPreviewBill] = useState(() => ({ ...BILL_PRESETS.shreeSoni }));
+  const [bill, setBill] = useState(() => createEmptyBill());
+  const [previewBill, setPreviewBill] = useState(() => createEmptyBill());
   const [editingDbId, setEditingDbId] = useState(null);
   const [paperTint, setPaperTint] = useState('pink');
   const [inkStyle, setInkStyle] = useState('printed');
@@ -199,6 +264,10 @@ export default function App() {
       setAuthToken(json.token);
       setCurrentUser(json.user);
       setAuthForm({ username: '', displayName: '', password: '' });
+      const fresh = createEmptyBill();
+      setBill(fresh);
+      setPreviewBill(fresh);
+      setEditingDbId(null);
       await fetchSavedBills();
       flash(`Welcome, ${json.user.displayName || json.user.username}`);
     } catch {
@@ -218,6 +287,10 @@ export default function App() {
       // ignore
     }
     handleUnauthorized();
+    const fresh = createEmptyBill();
+    setBill(fresh);
+    setPreviewBill(fresh);
+    setEditingDbId(null);
     setShowSavedModal(false);
   };
 
