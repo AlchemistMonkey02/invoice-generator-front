@@ -349,6 +349,12 @@ export default function BillPreview({
             </div>
             <div className="bill-th">
               <EditableText
+                value={bill.colQtyLabel || 'Qty'}
+                onChange={upd('colQtyLabel')}
+              />
+            </div>
+            <div className="bill-th">
+              <EditableText
                 value={bill.colRateLabel || 'Rate'}
                 onChange={upd('colRateLabel')}
               />
@@ -404,6 +410,20 @@ export default function BillPreview({
                     onChange={updItem(item.id, 'particulars')}
                     multiline
                     style={{ display: 'block', width: '100%' }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="bill-col">
+              {bill.items.map((item) => (
+                <div
+                  key={item.id}
+                  className={`bill-cell-qty ${entryTextClass}`}
+                >
+                  <EditableText
+                    value={item.qty || ''}
+                    onChange={updItem(item.id, 'qty')}
                   />
                 </div>
               ))}

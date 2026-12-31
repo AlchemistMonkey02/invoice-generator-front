@@ -266,6 +266,18 @@ select {
   }
 }
 
+.field-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 420px) {
+  .field-grid-3 {
+    grid-template-columns: 70px 1fr 1fr;
+  }
+}
+
 .field-group {
   display: flex;
   flex-direction: column;
@@ -650,7 +662,7 @@ select {
 
 .bill-table-header {
   display: grid;
-  grid-template-columns: 54px 1fr 94px 102px 42px;
+  grid-template-columns: 52px 1fr 54px 84px 96px 40px;
   border-bottom: 1.8px solid #182238;
   font-size: 13px;
   font-weight: 700;
@@ -678,7 +690,7 @@ select {
 
 .bill-th-amount-sub {
   display: grid;
-  grid-template-columns: 102px 42px;
+  grid-template-columns: 96px 40px;
   flex: 1;
 }
 
@@ -693,7 +705,7 @@ select {
 
 .bill-table-body {
   display: grid;
-  grid-template-columns: 54px 1fr 94px 102px 42px;
+  grid-template-columns: 52px 1fr 54px 84px 96px 40px;
   min-height: 390px;
 }
 
@@ -727,6 +739,7 @@ select {
   padding: 0 4px;
 }
 
+.bill-cell-qty,
 .bill-cell-rate {
   text-align: center;
   font-size: 14px;
@@ -750,7 +763,7 @@ select {
 /* Summary Section */
 .bill-summary-row {
   display: grid;
-  grid-template-columns: 1fr 238px;
+  grid-template-columns: 1fr 220px;
   border-top: 1.8px solid #182238;
 }
 
@@ -787,7 +800,7 @@ select {
 
 .bill-totals-grid {
   display: grid;
-  grid-template-columns: 94px 102px 42px;
+  grid-template-columns: 84px 96px 40px;
 }
 
 .bill-tot-label {
@@ -1129,21 +1142,22 @@ select {
   }
 
   .bill-table-header {
-    grid-template-columns: 34px 1fr 58px 58px 26px;
+    grid-template-columns: 30px 1fr 38px 54px 54px 24px;
     font-size: 10px;
   }
 
   .bill-th-amount-sub {
-    grid-template-columns: 58px 26px;
+    grid-template-columns: 54px 24px;
   }
 
   .bill-table-body {
-    grid-template-columns: 34px 1fr 58px 58px 26px;
+    grid-template-columns: 30px 1fr 38px 54px 54px 24px;
     min-height: 260px;
   }
 
   .bill-cell-sno,
   .bill-cell-particulars,
+  .bill-cell-qty,
   .bill-cell-rate,
   .bill-cell-rs,
   .bill-cell-p {
@@ -1151,11 +1165,11 @@ select {
   }
 
   .bill-summary-row {
-    grid-template-columns: 1fr 142px;
+    grid-template-columns: 1fr 132px;
   }
 
   .bill-totals-grid {
-    grid-template-columns: 58px 58px 26px;
+    grid-template-columns: 54px 54px 24px;
   }
 
   .bill-tot-label {
@@ -1229,16 +1243,16 @@ select {
   }
 
   .bill-table-header {
-    grid-template-columns: 26px 1fr 48px 50px 22px;
+    grid-template-columns: 24px 1fr 32px 44px 46px 22px;
     font-size: 9px;
   }
 
   .bill-th-amount-sub {
-    grid-template-columns: 50px 22px;
+    grid-template-columns: 46px 22px;
   }
 
   .bill-table-body {
-    grid-template-columns: 26px 1fr 48px 50px 22px;
+    grid-template-columns: 24px 1fr 32px 44px 46px 22px;
     min-height: 220px;
   }
 
@@ -1252,6 +1266,7 @@ select {
 
   .bill-cell-sno,
   .bill-cell-particulars,
+  .bill-cell-qty,
   .bill-cell-rate,
   .bill-cell-rs,
   .bill-cell-p {
@@ -1259,11 +1274,11 @@ select {
   }
 
   .bill-summary-row {
-    grid-template-columns: 1fr 120px;
+    grid-template-columns: 1fr 112px;
   }
 
   .bill-totals-grid {
-    grid-template-columns: 48px 50px 22px;
+    grid-template-columns: 44px 46px 22px;
   }
 
   .bill-tot-label {

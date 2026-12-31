@@ -199,9 +199,24 @@ export default function App() {
   const updateItem = (id, key, value) => {
     setBill((prev) => ({
       ...prev,
-      items: prev.items.map((item) =>
-        item.id === id ? { ...item, [key]: value } : item
-      )
+      items: prev.items.map((item) => {
+        if (item.id !== id) return item;
+        const next = { ...item, [key]: value };
+        if (key === 'qty' || key === 'rate') {
+          const qtyStr = String(next.qty ?? '').trim();
+          const rateStr = String(next.rate ?? '').trim();
+          const qtyMatch = qtyStr.match(/^\d+(\.\d+)?$/);
+          const rateMatch = rateStr.match(/^\d+(\.\d+)?$/);
+          if (qtyMatch && rateMatch) {
+            const total = parseFloat(qtyStr) * parseFloat(rateStr);
+            const totalRs = Math.floor(total);
+            const totalPaise = Math.round((total - totalRs) * 100);
+            next.rs = String(totalRs);
+            next.paise = String(totalPaise).padStart(2, '0');
+          }
+        }
+        return next;
+      })
     }));
   };
 
@@ -215,6 +230,7 @@ export default function App() {
           id: String(Date.now()),
           sNo: String(nextNo),
           particulars: '',
+          qty: '',
           rate: '',
           rs: '',
           paise: '00'
@@ -630,9 +646,9 @@ export default function App() {
                   )}
                 </div>
 
-                <div className="field-grid-2">
+                <div className="field-grid-3">
                   <div className="field-group">
-                    <label className="field-label">S.No. (blank for sub-row)</label>
+                    <label className="field-label">S.No.</label>
                     <input
                       className="field-input"
                       value={item.sNo}
@@ -643,14 +659,25 @@ export default function App() {
                     />
                   </div>
                   <div className="field-group">
-                    <label className="field-label">Rate / Label</label>
+                    <label className="field-label">Qty</label>
+                    <input
+                      className="field-input"
+                      value={item.qty || ''}
+                      onChange={(e) =>
+                        updateItem(item.id, 'qty', e.target.value)
+                      }
+                      placeholder="4"
+                    />
+                  </div>
+                  <div className="field-group">
+                    <label className="field-label">Rate</label>
                     <input
                       className="field-input"
                       value={item.rate}
                       onChange={(e) =>
                         updateItem(item.id, 'rate', e.target.value)
                       }
-                      placeholder="11 Per Km"
+                      placeholder="1250"
                     />
                   </div>
                 </div>
