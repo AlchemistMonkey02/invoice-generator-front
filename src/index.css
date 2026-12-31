@@ -1,0 +1,1299 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+button,
+input,
+textarea,
+select {
+  touch-action: manipulation;
+}
+
+/* App Shell */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-topbar {
+  background: #0f172a;
+  color: #ffffff;
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+}
+
+.app-topbar-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-topbar-title h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.app-topbar-title span {
+  font-size: 12px;
+  color: #94a3b8;
+  display: block;
+}
+
+.app-topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar-status-pill {
+  font-size: 12px;
+  background: #1e293b;
+  color: #86efac;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: #fff;
+}
+.btn-primary:hover {
+  background: #1d4ed8;
+}
+
+.btn-emerald {
+  background: #059669;
+  color: #fff;
+}
+.btn-emerald:hover {
+  background: #047857;
+}
+
+.btn-secondary {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+.btn-secondary:hover {
+  background: #334155;
+}
+
+.btn-light {
+  background: #ffffff;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+.btn-light:hover {
+  background: #f8fafc;
+}
+
+.btn-danger-soft {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.btn-danger-soft:hover {
+  background: #fee2e2;
+}
+
+/* Workspace Layout (Mobile-first) */
+.mobile-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px 12px 0;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.mobile-tab-btn {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.mobile-tab-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  padding: 10px 12px 24px;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  align-items: start;
+}
+
+@media (max-width: 1079px) {
+  .mobile-hidden {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1080px) {
+  .mobile-tabs,
+  .mobile-generate-wrap {
+    display: none;
+  }
+
+  .workspace-grid {
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+    padding: 20px;
+  }
+}
+
+.mobile-generate-wrap {
+  position: sticky;
+  bottom: 10px;
+  z-index: 20;
+  padding-top: 4px;
+}
+
+.btn-generate-bill {
+  width: 100%;
+  justify-content: center;
+  padding: 12px 16px;
+  font-size: 15px;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.32);
+}
+
+@media (min-width: 1280px) {
+  .workspace-grid {
+    grid-template-columns: 440px 1fr;
+  }
+}
+
+/* Left Form Panel */
+.editor-panel {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 12px;
+  background: #f8fafc;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #334155;
+}
+
+.field-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 420px) {
+  .field-grid-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.field-group:last-child {
+  margin-bottom: 0;
+}
+
+.field-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.field-input,
+.field-textarea,
+.field-select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 16px;
+  font-family: inherit;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+@media (min-width: 640px) {
+  .field-input,
+  .field-textarea,
+  .field-select {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+}
+
+.field-input:focus,
+.field-textarea:focus,
+.field-select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.field-textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+
+.item-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.item-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+}
+
+/* Right Preview Area */
+.preview-panel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.preview-toolbar {
+  width: 100%;
+  max-width: 794px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px 14px;
+}
+
+.toolbar-control-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.toolbar-control-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.pill-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  background: #f1f5f9;
+  padding: 3px;
+  border-radius: 7px;
+  gap: 2px;
+}
+
+.pill-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+}
+
+.pill-btn.active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* =========================================================
+   EXACT CASH CREDIT MEMO BILL SHEET (MATCHES IMAGE)
+   ========================================================= */
+.bill-sheet {
+  width: 100%;
+  max-width: 794px;
+  margin: 0 auto;
+  color: #182238;
+  padding: 22px 26px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  border: 1px solid #cbd5e1;
+  font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+}
+
+.bill-bg-white {
+  background-color: #ffffff;
+}
+.bill-bg-pink {
+  background-color: #f4d7dd;
+}
+.bill-bg-cream {
+  background-color: #fdf8ec;
+}
+
+.bill-handwritten {
+  font-family: var(--handwritten-font, 'Kalam'), 'Noto Sans Devanagari', cursive;
+  color: #1a3378;
+  font-weight: 700;
+}
+
+.bill-printed-entry {
+  font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.bill-micro-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 3px;
+  padding: 0 2px;
+}
+
+.bill-micro-left {
+  min-width: 140px;
+  white-space: pre-line;
+  line-height: 1.25;
+}
+
+.bill-micro-center {
+  flex: 1;
+  text-align: center;
+}
+
+.bill-blessing {
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 1px;
+}
+
+.bill-memo-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.bill-micro-right {
+  min-width: 140px;
+  text-align: right;
+  white-space: pre-line;
+  line-height: 1.25;
+}
+
+.bill-outer-box {
+  border: 1.8px solid #182238;
+}
+
+.bill-banner {
+  padding: 8px 14px 10px;
+}
+
+.bill-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bill-emblem-slot {
+  width: 64px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.bill-ganesh-svg {
+  width: 56px;
+  height: 64px;
+}
+
+.bill-business-title {
+  flex: 1;
+  text-align: center;
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+.bill-monogram-outer {
+  width: 54px;
+  height: 54px;
+  border-radius: 9999px;
+  border: 2px solid #182238;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bill-monogram-inner {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1px solid #182238;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.04em;
+}
+
+.bill-address-box {
+  max-width: 540px;
+  margin: 6px auto 0;
+  border: 1.3px solid #182238;
+  padding: 4px 12px;
+  text-align: center;
+}
+
+.bill-address-line1 {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.bill-address-line2 {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.bill-meta-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding: 0 4px;
+}
+
+.bill-no-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.bill-label-bold {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bill-no-red {
+  font-size: 23px;
+  font-weight: 800;
+  color: #c63b33;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.bill-date-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.bill-date-value {
+  display: inline-block;
+  min-width: 145px;
+  border-bottom: 1.5px dotted #182238;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.2;
+  padding-bottom: 2px;
+}
+
+.bill-ms-section {
+  margin-top: 8px;
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.bill-ms-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.bill-ms-line {
+  flex: 1;
+  border-bottom: 1.5px dotted #182238;
+  font-size: 15px;
+  line-height: 1.25;
+  padding-bottom: 2px;
+  padding-left: 4px;
+  min-height: 22px;
+}
+
+.bill-ms-line2 {
+  width: 100%;
+  border-bottom: 1.5px dotted #182238;
+  font-size: 14px;
+  line-height: 1.25;
+  padding-bottom: 2px;
+  padding-left: 28px;
+  min-height: 21px;
+}
+
+/* Main Table */
+.bill-table-wrap {
+  border-top: 1.8px solid #182238;
+}
+
+.bill-table-header {
+  display: grid;
+  grid-template-columns: 54px 1fr 94px 102px 42px;
+  border-bottom: 1.8px solid #182238;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.bill-th {
+  padding: 6px 4px;
+  border-right: 1.4px solid #182238;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bill-th-amount {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.bill-th-amount-top {
+  padding: 2px 4px;
+  border-bottom: 1.4px solid #182238;
+}
+
+.bill-th-amount-sub {
+  display: grid;
+  grid-template-columns: 102px 42px;
+  flex: 1;
+}
+
+.bill-th-rs {
+  padding: 2px 4px;
+  border-right: 1.4px solid #182238;
+}
+
+.bill-th-p {
+  padding: 2px 4px;
+}
+
+.bill-table-body {
+  display: grid;
+  grid-template-columns: 54px 1fr 94px 102px 42px;
+  min-height: 390px;
+}
+
+.bill-col {
+  border-right: 1.4px solid #182238;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bill-col-last {
+  padding: 10px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bill-cell-sno {
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.bill-cell-particulars {
+  font-size: 14.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  padding: 0 4px;
+}
+
+.bill-cell-rate {
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.bill-cell-rs {
+  text-align: right;
+  font-size: 16px;
+  line-height: 1.5;
+  padding-right: 4px;
+}
+
+.bill-cell-p {
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Summary Section */
+.bill-summary-row {
+  display: grid;
+  grid-template-columns: 1fr 238px;
+  border-top: 1.8px solid #182238;
+}
+
+.bill-words-box {
+  border-right: 1.4px solid #182238;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.bill-words-line1 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.bill-words-value {
+  flex: 1;
+  border-bottom: 1.5px dotted #182238;
+  font-size: 14.5px;
+  line-height: 1.3;
+  padding-bottom: 2px;
+  padding-left: 4px;
+  min-height: 22px;
+}
+
+.bill-words-line2 {
+  width: 100%;
+  border-bottom: 1.5px dotted #182238;
+  height: 18px;
+}
+
+.bill-totals-grid {
+  display: grid;
+  grid-template-columns: 94px 102px 42px;
+}
+
+.bill-tot-label {
+  border-right: 1.4px solid #182238;
+  border-bottom: 1.4px solid #182238;
+  padding: 6px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.bill-tot-rs {
+  border-right: 1.4px solid #182238;
+  border-bottom: 1.4px solid #182238;
+  padding: 6px 8px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.bill-tot-rs-center {
+  border-right: 1.4px solid #182238;
+  border-bottom: 1.4px solid #182238;
+  padding: 6px 8px;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bill-tot-p {
+  border-bottom: 1.4px solid #182238;
+  padding: 6px 4px;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bill-tot-last {
+  border-bottom: none;
+}
+
+/* Direct Click-to-Edit on Bill Preview */
+.editable-hit {
+  cursor: text;
+  border-radius: 3px;
+  transition: background-color 0.12s ease, outline-color 0.12s ease;
+}
+
+.editable-hit:hover {
+  background-color: rgba(37, 99, 235, 0.08);
+  outline: 1px dashed rgba(37, 99, 235, 0.55);
+}
+
+.inline-edit-input,
+.inline-edit-textarea {
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid #2563eb;
+  border-radius: 3px;
+  padding: 1px 4px;
+  width: 100%;
+  outline: none;
+}
+
+.inline-edit-textarea {
+  resize: vertical;
+  min-height: 48px;
+}
+
+/* Footer */
+.bill-footer {
+  margin-top: 10px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 4px;
+}
+
+.bill-footer-extras {
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.bill-footer-terms {
+  white-space: pre-line;
+  margin-bottom: 4px;
+}
+
+.bill-footer-bank {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.bill-footer-bank-title {
+  text-decoration: underline;
+  margin-bottom: 2px;
+  font-weight: 800;
+}
+
+.bill-signatory {
+  text-align: right;
+  flex-shrink: 0;
+  padding-top: 22px;
+}
+
+.bill-signatory-for {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bill-signatory-sub {
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+/* Print Rules */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .workspace-grid {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .preview-panel {
+    display: block !important;
+  }
+
+  .bill-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 100% !important;
+    padding: 14px 18px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .bill-bg-white {
+    background-color: #ffffff !important;
+  }
+  .bill-bg-pink {
+    background-color: #f4d7dd !important;
+  }
+  .bill-bg-cream {
+    background-color: #fdf8ec !important;
+  }
+}
+
+/* Saved Bills Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.modal-card {
+  background: #ffffff;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 640px;
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.modal-list {
+  padding: 12px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.saved-bill-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.saved-bill-row:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+/* Mobile-first Bill Sheet & Topbar adjustments */
+@media (max-width: 639px) {
+  .app-topbar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .app-topbar-title h1 {
+    font-size: 14.5px;
+  }
+
+  .app-topbar-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .topbar-status-pill {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+
+  .app-topbar-actions .btn {
+    justify-content: center;
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+
+  .editor-panel {
+    padding: 10px;
+    gap: 12px;
+  }
+
+  .preview-toolbar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .bill-sheet {
+    padding: 10px 10px;
+  }
+
+  .bill-micro-header {
+    font-size: 8.5px;
+    gap: 4px;
+  }
+
+  .bill-micro-left,
+  .bill-micro-right {
+    min-width: 72px;
+  }
+
+  .bill-memo-title {
+    font-size: 9.5px;
+  }
+
+  .bill-emblem-slot {
+    width: 38px;
+  }
+
+  .bill-ganesh-svg {
+    width: 36px;
+    height: 42px;
+  }
+
+  .bill-business-title {
+    font-size: 19px;
+  }
+
+  .bill-monogram-outer {
+    width: 36px;
+    height: 36px;
+  }
+
+  .bill-monogram-inner {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+
+  .bill-address-line1,
+  .bill-address-line2 {
+    font-size: 9.5px;
+  }
+
+  .bill-label-bold {
+    font-size: 11px;
+  }
+
+  .bill-no-red {
+    font-size: 17px;
+  }
+
+  .bill-date-value {
+    min-width: 90px;
+    font-size: 12px;
+  }
+
+  .bill-ms-line,
+  .bill-ms-line2 {
+    font-size: 12px;
+  }
+
+  .bill-table-header {
+    grid-template-columns: 34px 1fr 58px 58px 26px;
+    font-size: 10px;
+  }
+
+  .bill-th-amount-sub {
+    grid-template-columns: 58px 26px;
+  }
+
+  .bill-table-body {
+    grid-template-columns: 34px 1fr 58px 58px 26px;
+    min-height: 260px;
+  }
+
+  .bill-cell-sno,
+  .bill-cell-particulars,
+  .bill-cell-rate,
+  .bill-cell-rs,
+  .bill-cell-p {
+    font-size: 11.5px;
+  }
+
+  .bill-summary-row {
+    grid-template-columns: 1fr 142px;
+  }
+
+  .bill-totals-grid {
+    grid-template-columns: 58px 58px 26px;
+  }
+
+  .bill-tot-label {
+    font-size: 9.5px;
+    padding: 4px 2px;
+  }
+
+  .bill-tot-rs,
+  .bill-tot-rs-center,
+  .bill-tot-p {
+    font-size: 12px;
+    padding: 4px 4px;
+  }
+
+  .bill-words-value {
+    font-size: 11.5px;
+  }
+
+  .bill-footer-bank,
+  .bill-signatory-for {
+    font-size: 10.5px;
+  }
+
+  .saved-bill-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Extra-small phones (< 440px) */
+@media (max-width: 439px) {
+  .workspace-grid {
+    padding: 8px 8px 20px;
+    gap: 10px;
+  }
+
+  .mobile-tabs {
+    padding: 8px 8px 0;
+  }
+
+  .bill-sheet {
+    padding: 8px 7px;
+  }
+
+  .bill-micro-header {
+    flex-wrap: wrap;
+    font-size: 8px;
+  }
+
+  .bill-micro-left,
+  .bill-micro-right {
+    min-width: 0;
+  }
+
+  .bill-banner {
+    padding: 6px 8px 8px;
+  }
+
+  .bill-business-title {
+    font-size: 16.5px;
+  }
+
+  .bill-meta-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .bill-date-value {
+    min-width: 74px;
+    font-size: 11px;
+  }
+
+  .bill-table-header {
+    grid-template-columns: 26px 1fr 48px 50px 22px;
+    font-size: 9px;
+  }
+
+  .bill-th-amount-sub {
+    grid-template-columns: 50px 22px;
+  }
+
+  .bill-table-body {
+    grid-template-columns: 26px 1fr 48px 50px 22px;
+    min-height: 220px;
+  }
+
+  .bill-col {
+    padding: 6px 3px;
+  }
+
+  .bill-col-last {
+    padding: 6px 2px;
+  }
+
+  .bill-cell-sno,
+  .bill-cell-particulars,
+  .bill-cell-rate,
+  .bill-cell-rs,
+  .bill-cell-p {
+    font-size: 10.5px;
+  }
+
+  .bill-summary-row {
+    grid-template-columns: 1fr 120px;
+  }
+
+  .bill-totals-grid {
+    grid-template-columns: 48px 50px 22px;
+  }
+
+  .bill-tot-label {
+    font-size: 8.5px;
+    padding: 3px 2px;
+  }
+
+  .bill-tot-rs,
+  .bill-tot-rs-center,
+  .bill-tot-p {
+    font-size: 11px;
+    padding: 3px 2px;
+  }
+
+  .bill-words-box {
+    padding: 6px 8px;
+  }
+
+  .bill-words-value {
+    font-size: 10.5px;
+    word-break: break-word;
+  }
+
+  .bill-footer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .bill-signatory {
+    padding-top: 8px;
+    margin-left: auto;
+  }
+}
