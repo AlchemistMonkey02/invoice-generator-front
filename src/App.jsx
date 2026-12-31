@@ -582,14 +582,14 @@ export default function App() {
 
           <form onSubmit={handleAuthSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <div className="field-group" style={{ marginBottom: 0 }}>
-              <label className="field-label">Username</label>
+              <label className="field-label">Username or Email</label>
               <input
                 className="field-input"
                 autoComplete="username"
                 required
                 value={authForm.username}
                 onChange={(e) => setAuthForm((p) => ({ ...p, username: e.target.value }))}
-                placeholder="e.g. admin or staff1"
+                placeholder="e.g. admin or user@gmail.com"
               />
             </div>
 
