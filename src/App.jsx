@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   Printer,
   Plus,
@@ -56,24 +56,33 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileTab, setMobileTab] = useState('edit');
   const [statusMsg, setStatusMsg] = useState('');
+  const billsAbortRef = useRef(null);
 
-  const fetchSavedBills = async (q = '') => {
+  const fetchSavedBills = useCallback(async (q = '') => {
+    if (billsAbortRef.current) {
+      billsAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    billsAbortRef.current = controller;
+
     try {
       const url = q.trim()
         ? apiUrl(`/api/bills?q=${encodeURIComponent(q.trim())}`)
         : apiUrl('/api/bills');
-      const res = await fetch(url);
+      const res = await fetch(url, { signal: controller.signal });
       if (!res.ok) return [];
       const json = await res.json();
       if (json.success && Array.isArray(json.data)) {
         setSavedBills(json.data);
         return json.data;
       }
-    } catch {
-      // Backend might not be running yet
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        // Backend might not be running yet
+      }
     }
     return [];
-  };
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -95,20 +104,34 @@ export default function App() {
     })();
   }, []);
 
+  const filteredSavedBills = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return savedBills;
+    return savedBills.filter((sb) => {
+      return (
+        String(sb.billNo || '').toLowerCase().includes(q) ||
+        String(sb.partyName || '').toLowerCase().includes(q) ||
+        String(sb.businessName || '').toLowerCase().includes(q) ||
+        String(sb.billDate || '').toLowerCase().includes(q)
+      );
+    });
+  }, [savedBills, searchQuery]);
+
   useEffect(() => {
-    const syncBills = () => fetchSavedBills(searchQuery);
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') syncBills();
+    const syncBills = () => {
+      if (document.visibilityState === 'visible') {
+        fetchSavedBills('');
+      }
     };
     window.addEventListener('focus', syncBills);
-    document.addEventListener('visibilitychange', onVisibility);
+    document.addEventListener('visibilitychange', syncBills);
     const interval = setInterval(syncBills, showSavedModal ? 5000 : 15000);
     return () => {
       window.removeEventListener('focus', syncBills);
-      document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('visibilitychange', syncBills);
       clearInterval(interval);
     };
-  }, [searchQuery, showSavedModal]);
+  }, [showSavedModal, fetchSavedBills]);
 
   const flash = (msg) => {
     setStatusMsg(msg);
@@ -1186,18 +1209,14 @@ export default function App() {
               <input
                 type="text"
                 className="field-input"
-                placeholder="Search by Bill No., Party Name (M/s), or Date..."
+                placeholder="Search by Bill No., Company, Party Name (M/s), or Date..."
                 value={searchQuery}
-                onChange={(e) => {
-                  const q = e.target.value;
-                  setSearchQuery(q);
-                  fetchSavedBills(q);
-                }}
+                onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
 
             <div className="modal-list">
-              {savedBills.length === 0 ? (
+              {filteredSavedBills.length === 0 ? (
                 <div
                   style={{
                     textAlign: 'center',
@@ -1210,7 +1229,7 @@ export default function App() {
                   store a bill in SQLite.
                 </div>
               ) : (
-                savedBills.map((sb) => (
+                filteredSavedBills.map((sb) => (
                   <div key={sb.id} className="saved-bill-row">
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div
