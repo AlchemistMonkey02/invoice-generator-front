@@ -17,8 +17,7 @@ import {
 import BillPreview, { calculateTotals } from './components/BillPreview';
 import { BILL_PRESETS } from './data/presets';
 import { convertBillLanguageAsync } from './utils/billLanguage';
-
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+import { apiUrl } from './config/api';
 
 const HANDWRITTEN_FONTS = [
   'Kalam',
@@ -61,8 +60,8 @@ export default function App() {
   const fetchSavedBills = async (q = '') => {
     try {
       const url = q.trim()
-        ? `${API_BASE}/api/bills?q=${encodeURIComponent(q.trim())}`
-        : `${API_BASE}/api/bills`;
+        ? apiUrl(`/api/bills?q=${encodeURIComponent(q.trim())}`)
+        : apiUrl('/api/bills');
       const res = await fetch(url);
       if (!res.ok) return [];
       const json = await res.json();
@@ -210,7 +209,7 @@ export default function App() {
     };
 
     try {
-      const url = editingDbId ? `${API_BASE}/api/bills/${editingDbId}` : `${API_BASE}/api/bills`;
+      const url = editingDbId ? apiUrl(`/api/bills/${editingDbId}`) : apiUrl('/api/bills');
       const method = editingDbId ? 'PUT' : 'POST';
       const res = await fetch(url, {
         method,
@@ -262,7 +261,7 @@ export default function App() {
     );
 
     try {
-      const res = await fetch(`${API_BASE}/api/bills`, {
+      const res = await fetch(apiUrl('/api/bills'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -317,7 +316,7 @@ export default function App() {
 
   const handleDeleteBill = async (id) => {
     try {
-      const res = await fetch(`${API_BASE}/api/bills/${id}`, { method: 'DELETE' });
+      const res = await fetch(apiUrl(`/api/bills/${id}`), { method: 'DELETE' });
       if (res.ok) {
         if (editingDbId === id) setEditingDbId(null);
         await fetchSavedBills(searchQuery);

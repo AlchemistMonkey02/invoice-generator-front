@@ -1,3 +1,5 @@
+import { apiUrl } from '../config/api';
+
 const BILL_LABELS_EN = {
   memoTitle: 'CASH CREDIT MEMO',
   billNoLabel: 'Bill No.',
@@ -78,8 +80,7 @@ async function translateManyLines(lines, targetLang) {
   if (toFetchTexts.length === 0) return results;
 
   try {
-    const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
-    const res = await fetch(`${apiBase}/api/translate`, {
+    const res = await fetch(apiUrl('/api/translate'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ texts: toFetchTexts, targetLang })
