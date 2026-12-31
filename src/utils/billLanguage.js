@@ -1,4 +1,4 @@
-import { apiUrl } from '../config/api';
+import { apiUrl, authHeaders } from '../config/api';
 
 const BILL_LABELS_EN = {
   memoTitle: 'CASH CREDIT MEMO',
@@ -84,7 +84,7 @@ async function translateManyLines(lines, targetLang) {
   try {
     const res = await fetch(apiUrl('/api/translate'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ texts: toFetchTexts, targetLang })
     });
     if (res.ok) {

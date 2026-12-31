@@ -12,12 +12,14 @@ import {
   FolderOpen,
   Search,
   X,
-  Copy
+  Copy,
+  LogOut,
+  UserCheck
 } from 'lucide-react';
 import BillPreview, { calculateTotals } from './components/BillPreview';
 import { BILL_PRESETS } from './data/presets';
 import { convertBillLanguageAsync } from './utils/billLanguage';
-import { apiUrl } from './config/api';
+import { apiUrl, authHeaders, getAuthToken, setAuthToken } from './config/api';
 
 const HANDWRITTEN_FONTS = [
   'Kalam',
@@ -56,9 +58,22 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileTab, setMobileTab] = useState('edit');
   const [statusMsg, setStatusMsg] = useState('');
+  const [authChecked, setAuthChecked] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authMode, setAuthMode] = useState('login');
+  const [authForm, setAuthForm] = useState({ username: '', displayName: '', password: '' });
+  const [authError, setAuthError] = useState('');
+  const [authSubmitting, setAuthSubmitting] = useState(false);
   const billsAbortRef = useRef(null);
 
+  const handleUnauthorized = useCallback(() => {
+    setAuthToken('');
+    setCurrentUser(null);
+    setSavedBills([]);
+  }, []);
+
   const fetchSavedBills = useCallback(async (q = '') => {
+    if (!getAuthToken()) return [];
     if (billsAbortRef.current) {
       billsAbortRef.current.abort();
     }
@@ -69,7 +84,14 @@ export default function App() {
       const url = q.trim()
         ? apiUrl(`/api/bills?q=${encodeURIComponent(q.trim())}`)
         : apiUrl('/api/bills');
-      const res = await fetch(url, { signal: controller.signal });
+      const res = await fetch(url, {
+        headers: authHeaders(),
+        signal: controller.signal
+      });
+      if (res.status === 401) {
+        handleUnauthorized();
+        return [];
+      }
       if (!res.ok) return [];
       const json = await res.json();
       if (json.success && Array.isArray(json.data)) {
@@ -82,27 +104,51 @@ export default function App() {
       }
     }
     return [];
-  }, []);
+  }, [handleUnauthorized]);
 
   useEffect(() => {
     (async () => {
-      const list = await fetchSavedBills();
-      const billIdParam = new URLSearchParams(window.location.search).get('billId');
-      if (billIdParam && list.length > 0) {
-        const found = list.find((b) => String(b.id) === String(billIdParam));
-        if (found) {
-          const loaded = JSON.parse(JSON.stringify(found.data));
-          setBill(loaded);
-          setPreviewBill(loaded);
-          setEditingDbId(found.id);
-          if (found.paperTint) setPaperTint(found.paperTint);
-          if (found.inkStyle) setInkStyle(found.inkStyle);
-          if (found.billLang) setBillLang(found.billLang);
-          document.body.dataset.loadedBillId = String(found.id);
+      const token = getAuthToken();
+      if (!token) {
+        setAuthChecked(true);
+        return;
+      }
+      try {
+        const res = await fetch(apiUrl('/api/auth/me'), {
+          headers: authHeaders()
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.user) {
+            setCurrentUser(json.user);
+            const list = await fetchSavedBills();
+            const billIdParam = new URLSearchParams(window.location.search).get('billId');
+            if (billIdParam && list.length > 0) {
+              const found = list.find((b) => String(b.id) === String(billIdParam));
+              if (found) {
+                const loaded = JSON.parse(JSON.stringify(found.data));
+                setBill(loaded);
+                setPreviewBill(loaded);
+                setEditingDbId(found.id);
+                if (found.paperTint) setPaperTint(found.paperTint);
+                if (found.inkStyle) setInkStyle(found.inkStyle);
+                if (found.billLang) setBillLang(found.billLang);
+                document.body.dataset.loadedBillId = String(found.id);
+              }
+            }
+          } else {
+            setAuthToken('');
+          }
+        } else {
+          setAuthToken('');
         }
+      } catch {
+        // Keep token if offline
+      } finally {
+        setAuthChecked(true);
       }
     })();
-  }, []);
+  }, [fetchSavedBills]);
 
   const filteredSavedBills = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -118,6 +164,7 @@ export default function App() {
   }, [savedBills, searchQuery]);
 
   useEffect(() => {
+    if (!currentUser) return;
     const syncBills = () => {
       if (document.visibilityState === 'visible') {
         fetchSavedBills('');
@@ -131,7 +178,48 @@ export default function App() {
       document.removeEventListener('visibilitychange', syncBills);
       clearInterval(interval);
     };
-  }, [showSavedModal, fetchSavedBills]);
+  }, [currentUser, showSavedModal, fetchSavedBills]);
+
+  const handleAuthSubmit = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+    setAuthSubmitting(true);
+    try {
+      const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+      const res = await fetch(apiUrl(endpoint), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(authForm)
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success || !json.token) {
+        setAuthError(json.message || 'Authentication failed');
+        return;
+      }
+      setAuthToken(json.token);
+      setCurrentUser(json.user);
+      setAuthForm({ username: '', displayName: '', password: '' });
+      await fetchSavedBills();
+      flash(`Welcome, ${json.user.displayName || json.user.username}`);
+    } catch {
+      setAuthError('Cannot reach backend server');
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await fetch(apiUrl('/api/auth/logout'), {
+        method: 'POST',
+        headers: authHeaders()
+      });
+    } catch {
+      // ignore
+    }
+    handleUnauthorized();
+    setShowSavedModal(false);
+  };
 
   const flash = (msg) => {
     setStatusMsg(msg);
@@ -267,9 +355,13 @@ export default function App() {
       const method = editingDbId ? 'PUT' : 'POST';
       const res = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(payload)
       });
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
       const json = await res.json();
       if (json.success && json.data) {
         const saved = json.data;
@@ -324,7 +416,7 @@ export default function App() {
     try {
       const res = await fetch(apiUrl('/api/bills'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           grandTotalRs,
           grandTotalP,
@@ -334,6 +426,10 @@ export default function App() {
           data: cloned
         })
       });
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
       const json = await res.json();
       if (json.success && json.data) {
         const saved = json.data;
@@ -379,7 +475,14 @@ export default function App() {
 
   const handleDeleteBill = async (id) => {
     try {
-      const res = await fetch(apiUrl(`/api/bills/${id}`), { method: 'DELETE' });
+      const res = await fetch(apiUrl(`/api/bills/${id}`), {
+        method: 'DELETE',
+        headers: authHeaders()
+      });
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
       if (res.ok) {
         if (editingDbId === id) setEditingDbId(null);
         await fetchSavedBills(searchQuery);
@@ -425,6 +528,117 @@ export default function App() {
   const handlePrint = () => {
     window.print();
   };
+
+  if (!authChecked) {
+    return (
+      <div className="auth-screen">
+        <div className="auth-card" style={{ textAlign: 'center', color: '#475569' }}>
+          Checking session...
+        </div>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <div className="auth-screen">
+        <div className="auth-card">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+            <FileText size={26} color="#2563eb" />
+            <div>
+              <h1 style={{ margin: 0, fontSize: '18px', color: '#0f172a' }}>
+                Bill Book &amp; Invoice Generator
+              </h1>
+              <span style={{ fontSize: '12px', color: '#64748b' }}>
+                Multi-user access • Sign in to manage &amp; print bills
+              </span>
+            </div>
+          </div>
+
+          <div className="auth-tabs">
+            <button
+              type="button"
+              className={`auth-tab-btn ${authMode === 'login' ? 'active' : ''}`}
+              onClick={() => {
+                setAuthMode('login');
+                setAuthError('');
+              }}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              className={`auth-tab-btn ${authMode === 'register' ? 'active' : ''}`}
+              onClick={() => {
+                setAuthMode('register');
+                setAuthError('');
+              }}
+            >
+              Create Account
+            </button>
+          </div>
+
+          {authError && <div className="auth-error">{authError}</div>}
+
+          <form onSubmit={handleAuthSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div className="field-group" style={{ marginBottom: 0 }}>
+              <label className="field-label">Username</label>
+              <input
+                className="field-input"
+                autoComplete="username"
+                required
+                value={authForm.username}
+                onChange={(e) => setAuthForm((p) => ({ ...p, username: e.target.value }))}
+                placeholder="e.g. admin or staff1"
+              />
+            </div>
+
+            {authMode === 'register' && (
+              <div className="field-group" style={{ marginBottom: 0 }}>
+                <label className="field-label">Display Name</label>
+                <input
+                  className="field-input"
+                  value={authForm.displayName}
+                  onChange={(e) => setAuthForm((p) => ({ ...p, displayName: e.target.value }))}
+                  placeholder="e.g. Aariz Khan"
+                />
+              </div>
+            )}
+
+            <div className="field-group" style={{ marginBottom: 0 }}>
+              <label className="field-label">Password</label>
+              <input
+                type="password"
+                className="field-input"
+                autoComplete={authMode === 'register' ? 'new-password' : 'current-password'}
+                required
+                value={authForm.password}
+                onChange={(e) => setAuthForm((p) => ({ ...p, password: e.target.value }))}
+                placeholder="Enter password"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={authSubmitting}
+              className="btn btn-primary"
+              style={{ width: '100%', justifyContent: 'center', padding: '10px', marginTop: '4px' }}
+            >
+              {authSubmitting
+                ? 'Please wait...'
+                : authMode === 'register'
+                ? 'Create Account & Sign In'
+                : 'Sign In'}
+            </button>
+          </form>
+
+          <div style={{ marginTop: '12px', fontSize: '11.5px', color: '#64748b', textAlign: 'center' }}>
+            Multiple users &amp; devices can stay logged in simultaneously.
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="app-shell">
@@ -491,6 +705,19 @@ export default function App() {
           >
             <Printer size={15} />
             Print / Save PDF
+          </button>
+          <span className="auth-user-badge" title={`Signed in as @${currentUser.username}`}>
+            <UserCheck size={14} />
+            {currentUser.displayName || currentUser.username}
+          </span>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={handleLogout}
+            title="Sign out of this session"
+          >
+            <LogOut size={15} />
+            Logout
           </button>
         </div>
       </header>
