@@ -95,6 +95,21 @@ export default function App() {
     })();
   }, []);
 
+  useEffect(() => {
+    const syncBills = () => fetchSavedBills(searchQuery);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') syncBills();
+    };
+    window.addEventListener('focus', syncBills);
+    document.addEventListener('visibilitychange', onVisibility);
+    const interval = setInterval(syncBills, showSavedModal ? 5000 : 15000);
+    return () => {
+      window.removeEventListener('focus', syncBills);
+      document.removeEventListener('visibilitychange', onVisibility);
+      clearInterval(interval);
+    };
+  }, [searchQuery, showSavedModal]);
+
   const flash = (msg) => {
     setStatusMsg(msg);
     setTimeout(() => setStatusMsg(''), 2500);
@@ -218,7 +233,14 @@ export default function App() {
       });
       const json = await res.json();
       if (json.success && json.data) {
-        setEditingDbId(json.data.id);
+        const saved = json.data;
+        setEditingDbId(saved.id);
+        setSavedBills((prev) => {
+          const exists = prev.some((item) => item.id === saved.id);
+          return exists
+            ? prev.map((item) => (item.id === saved.id ? saved : item))
+            : [saved, ...prev];
+        });
         await fetchSavedBills(searchQuery);
         flash(
           editingDbId
@@ -275,12 +297,14 @@ export default function App() {
       });
       const json = await res.json();
       if (json.success && json.data) {
+        const saved = json.data;
         setBill(cloned);
         setPreviewBill(cloned);
-        setEditingDbId(json.data.id);
+        setEditingDbId(saved.id);
         setPaperTint(tint);
         setInkStyle(ink);
         setBillLang(lang);
+        setSavedBills((prev) => [saved, ...prev.filter((item) => item.id !== saved.id)]);
         await fetchSavedBills(searchQuery);
         setShowSavedModal(false);
         setMobileTab('edit');
@@ -916,7 +940,10 @@ export default function App() {
                   type="button"
                   className="btn btn-light"
                   style={{ padding: '3px 8px', fontSize: '11.5px' }}
-                  onClick={() => setShowSavedModal(true)}
+                  onClick={() => {
+                    fetchSavedBills(searchQuery);
+                    setShowSavedModal(true);
+                  }}
                 >
                   View All
                 </button>
