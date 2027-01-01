@@ -1,5 +1,5 @@
 // Set your backend API URL directly here (no trailing slash).
-export const API_BASE_URL = 'https://bill.geoplanetsolution.in';
+export const API_BASE_URL = 'https://bills-api.geoplanetsolution.in';
 
 export function apiUrl(path) {
   const base = API_BASE_URL.replace(/\/$/, '');
